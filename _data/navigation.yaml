@@ -24,7 +24,8 @@ pages:
           - title: Typography
             href: /
           - title: Typeface
-            href: /typeface
+            href: /brand/ubuntu-sans
+            root_relative: true
           - title: Type scale
             href: /brand/type-scale
             root_relative: true
