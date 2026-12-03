@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% from "_macros/vf_hero.jinja" import vf_hero %}
+{% from "_macros/vf_basic-section.jinja" import vf_basic_section %}
+{% from "_macros/vf_tiered-list.jinja" import vf_tiered_list %}
+{% from "_macros/shared/vf_tabs.jinja" import vf_tabs %}
+
+{% block meta_title %}Type scale{% endblock meta_title %}
+
+{% block meta_description %}Sizes, line heights and weights for Canonical sites, documentation and applications.{% endblock meta_description %}
+
+{% block body_class %}is-paper{% endblock body_class %}
+
+{% set tiered_list_layout = {"is_description_full_width_on_desktop": false, "is_list_full_width_on_tablet": false} %}
+{% if "is_description_split_on_medium" in vf_tiered_list.arguments and "is_list_indented_on_medium" in vf_tiered_list.arguments %}
+  {% set tiered_list_layout = dict(tiered_list_layout, is_description_split_on_medium=true, is_list_indented_on_medium=true) %}
+{% endif %}
+
+{% macro dimension(value, small_value) -%}
+  {% if small_value is defined %}
+    <span class="u-hide--large">{{ small_value }}</span>
+    <span class="u-hide--small u-hide--medium">{{ value }}</span>
+  {% else %}
+    {{ value }}
+  {% endif %}
+{%- endmacro %}
+
+{% macro type_scale_table(label, rows) -%}
+  <div class="p-section u-fixed-width">
+    <p class="u-text--muted">Size and line height in pixels at a 16px root.</p>
+    <div class="p-type-scale" role="table" aria-label="{{ label }}">
+      <div class="p-type-scale__row" role="row">
+        <div class="p-type-scale__sample" role="columnheader"><span class="u-off-screen">Sample</span></div>
+        {% for heading in ["Level", "Size", "Line height", "Weight"] %}
+          <div class="p-type-scale__cell u-text--muted" role="columnheader">
+            {{ heading }}{% if heading in ["Size", "Line height"] %}<span class="u-off-screen"> in pixels at a 16px root</span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      {% for row in rows %}
+        <div class="p-type-scale__row{% if row.level == 'Display' %} p-type-scale__row--top-aligned{% endif %}"
+             role="row"
+             style="--size: {{ row.size / 16 }}rem;
+                    --leading: {{ row.leading / 16 }}rem;
+                    --weight: {{ row.weight }};
+                    {% if row.small_size is defined %}
+                      --small-size: {{ row.small_size / 16 }}rem;
+                      --small-leading: {{ row.small_leading / 16 }}rem;
+                    {% endif %}
+                    {% if row.strong is defined %}--strong-weight: {{ row.strong }};{% endif %}">
+          <div class="p-type-scale__sample{% if row.small_caps %} p-text--small-caps{% endif %}" role="cell">
+            {% if row.strong is defined %}
+              Default, <strong>strong</strong>
+            {% else %}
+              The quick brown fox
+            {% endif %}
+          </div>
+          <div class="p-type-scale__cell" role="rowheader">{{ row.level }}</div>
+          <div class="p-type-scale__cell" role="cell">{{ dimension(row.size, row.small_size) }}</div>
+          <div class="p-type-scale__cell" role="cell">{{ dimension(row.leading, row.small_leading) }}</div>
+          <div class="p-type-scale__cell" role="cell">{{ row.weight }}{% if row.strong is defined %}, {{ row.strong }}{% endif %}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro tier_panel(title, description, chart, chart_alt, table_label, rows, guidance) -%}
+  {{ vf_basic_section(title={"text": title}, is_split_on_medium=true, padding="shallow", top_rule_variant="none",
+       items=[{"type": "description", "item": {"type": "html", "content": description} }]) }}
+  <div class="u-fixed-width">
+    {{ image(url=chart, alt=chart_alt, width="2464", height="916", fmt="svg", hi_def=true, loading="lazy") | safe }}
+  </div>
+  {{ type_scale_table(table_label, rows) }}
+  {# Vanilla 4.59's Tiered List requires a title. The guidance continues the panel without a new heading. #}
+  <div class="p-section u-fixed-width">
+    {% for heading, detail in guidance %}
+      <div class="grid-row">
+        {% if not loop.first %}
+          <div class="grid-col-6 grid-col-start-large-3 grid-col-medium-3 grid-col-start-medium-2">
+            <hr class="p-rule--muted" />
+          </div>
+        {% endif %}
+        <div class="grid-col-2 grid-col-start-large-3 grid-col-medium-1 grid-col-start-medium-2">
+          <h3 class="p-heading--6">{{ heading }}</h3>
+        </div>
+        <div class="grid-col-4 grid-col-medium-2">
+          <p>{{ detail }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{%- endmacro %}
+
+{% block content %}
+  {% set introduction %}
+    <p>
+      Our type scale is based on Spencer Mortensen's refinement of the classical modular scale described by Robert Bringhurst in <cite>The Elements of Typographic Style</cite> – a system with centuries of proven application in both print and digital typography.
+    </p>
+    <p>
+      Mortensen replaces the classical scale's finite sequence with a continuous formula that identifies and corrects several outliers in the traditional progression. Because his improvements deliver greater mathematical precision – a quality central to our brand – we adopt his sequence as the basis for all three tier scales.
+    </p>
+    <p>The scale is expressed as a fractional-step geometric progression.</p>
+    <p>f(i) = f(0) × pow(ratio, i / n)</p>
+    <ul class="p-list">
+      <li class="p-list__item u-no-padding">f(0) is the base type size.</li>
+      <li class="p-list__item u-no-padding">ratio defines the harmonic relationship – 2 for octave-based scales.</li>
+      <li class="p-list__item u-no-padding">n is the number of steps per octave – 5 in Mortensen's classic scale.</li>
+      <li class="p-list__item u-no-padding">i is the position in the sequence.</li>
+    </ul>
+    <p>The result is an infinite sequence of harmonically related sizes. Each tier selects a contiguous subset of this sequence for its heading hierarchy.</p>
+  {% endset %}
+  {% call(slot) vf_hero(title_text="Type scale", layout="50-50-full-width-image", is_split_on_medium=true,
+    blocks=[
+      {"type": "description", "item": {"type": "html", "content": introduction}},
+      {"type": "image", "item": {"is_highlighted": false, "attrs": {
+        "src": "https://assets.ubuntu.com/v1/91eb002e-modular_scale.svg",
+        "width": 2464, "height": 916, "alt": "Modular scale underlying the Sites, Documentation and Apps tiers"
+      }}}
+    ]) %}{% endcall %}
+
+  {%- call(slot) vf_tiered_list(**tiered_list_layout) -%}
+    {%- if slot == 'title' -%}
+      <h2>The three tiers</h2>
+    {%- endif -%}
+
+    {%- if slot == 'description' -%}
+      <p>
+        We work with content broadly categorized into three primary tiers. Each has distinct needs, constraints, and established practices that merit separate
+        heading hierarchies. The three tiers share a common approach but optimize
+        for different needs:
+      </p>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_title_1' -%}
+      <h3 class="p-heading--6">Sites</h3>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_description_1' -%}
+      <p>Sites need stronger contrast and faster scanning.</p>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_title_2' -%}
+      <h3 class="p-heading--6">Docs</h3>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_description_2' -%}
+      <p>Documentation needs density, structure, and room for emphasis.</p>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_title_3' -%}
+      <h3 class="p-heading--6">Apps</h3>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_description_3' -%}
+      <p>Applications need the highest possible density without losing clarity.</p>
+    {%- endif -%}
+  {%- endcall -%}
+
+  {% set sites_intro %}
+    <p>Marketing sites, blog posts, and promotional materials serve users who are scanning, evaluating, and consuming information in short, focused sessions. In this context, higher contrast and more generous spacing facilitate quick comprehension and help users rapidly locate the information they need.</p>
+    <p>Our editorial typography applies strong contrasts in type size to establish a clear visual hierarchy that supports rapid content scanning.</p>
+  {% endset %}
+  {% set sites_panel = tier_panel(
+    title="Sites: scannability and clarity", description=sites_intro,
+    chart="https://assets.ubuntu.com/v1/548b23c2-modular_scale_sites.svg",
+    chart_alt="Sites heading sizes on the modular scale", table_label="Sites type scale",
+    rows=[
+      {"level": "Display", "size": 84, "leading": 88, "weight": 100},
+      {"level": "H1", "size": 42, "leading": 48, "weight": 400, "small_size": 32, "small_leading": 40},
+      {"level": "H2", "size": 42, "leading": 48, "weight": 200, "small_size": 32, "small_leading": 40},
+      {"level": "H3", "size": 24, "leading": 32, "weight": 500},
+      {"level": "H4", "size": 24, "leading": 32, "weight": 300},
+      {"level": "H5", "size": 16, "leading": 24, "weight": 600, "small_caps": true},
+      {"level": "H6", "size": 16, "leading": 24, "weight": 600},
+      {"level": "p", "size": 16, "leading": 24, "weight": 400}
+    ],
+    guidance=[
+      ["Base size", "Body text uses 1rem, which follows the reader’s browser font-size setting."],
+      ["Rationale", "Visitors are scanning and evaluating; generous contrast and hierarchy support rapid comprehension."],
+      ["Scale", "Three paired size steps. On large screens, H1/H2 use 42px (400/200), H3/H4 use 24px (500/300), and H5/H6 use 16px (both 600). Body text uses 16px (400)."],
+      ["Responsive behaviour", "Below 1036px, H1/H2 use 32px type on a 40px line. At 1036px and above they use 42px on a 48px line. H3 through H6 and body retain their sizes. All values assume a 16px root."]
+    ]
+  ) %}
+
+  {% set docs_intro %}
+    <p>Documentation typography prioritizes information density while maintaining the clarity and semantic hierarchy needed for focused, technical reading.</p>
+    <p>Our technical writing typesets hierarchies that support scanning and semantic emphasis without adding visual noise to dense content.</p>
+  {% endset %}
+  {% set docs_panel = tier_panel(
+    title="Documentation: information density with semantic clarity", description=docs_intro,
+    chart="https://assets.ubuntu.com/v1/327e08a4-modular_scale_docs.svg",
+    chart_alt="Documentation heading sizes on the modular scale", table_label="Documentation type scale",
+    rows=[
+      {"level": "H1", "size": 32, "leading": 40, "weight": 500, "strong": 700},
+      {"level": "H2", "size": 32, "leading": 40, "weight": 300, "strong": 500},
+      {"level": "H3", "size": 24, "leading": 32, "weight": 500, "strong": 700},
+      {"level": "H4", "size": 24, "leading": 32, "weight": 300, "strong": 500},
+      {"level": "H5", "size": 18, "leading": 24, "weight": 400, "strong": 600},
+      {"level": "H6", "size": 18, "leading": 24, "weight": 400, "strong": 600},
+      {"level": "p", "size": 14, "leading": 20, "weight": 400, "strong": 600}
+    ],
+    guidance=[
+      ["Base size", "Documentation uses a 14px base size (0.875rem), optimized for information density while maintaining comfortable reading."],
+      ["Rationale", "Information density is essential, but must not obscure semantic hierarchy. A restrained scale keeps long technical content easy to scan."],
+      ["Scale", "Three paired size steps. H1/H2 at 32px (500/700 and 300/500), H3/H4 at 24px (500/700 and 300/500), H5/H6 at 18px (400/600); body at 14px (400/600)."],
+      ["Responsive behaviour", "H1/H2 step down on smaller screens; H3–H6 and body retain their sizes so semantic hierarchy and reading density remain predictable. The table shows the large-screen scale."],
+      ["Weight", "Medium weights mark headings while stronger bolds remain available for semantic emphasis within body copy."],
+      ["Emphasis model", "Emphasis is reserved for strong semantic meaning rather than decorative hierarchy, making important terms and relationships identifiable without disrupting reading flow."]
+    ]
+  ) %}
+
+  {% set apps_intro %}
+    <p>Applications support focused, information-dense interaction. Their typography must preserve hierarchy without consuming space needed for tools, data, and controls.</p>
+    <p>Our application scale increases density while retaining enough contrast between interface levels for confident scanning.</p>
+  {% endset %}
+  {% set apps_panel = tier_panel(
+    title="Applications: information density", description=apps_intro,
+    chart="https://assets.ubuntu.com/v1/0f86a4c2-modular_scale_apps.svg",
+    chart_alt="Apps heading sizes on the modular scale", table_label="Application type scale",
+    rows=[
+      {"level": "H1", "size": 24, "leading": 32, "weight": 500},
+      {"level": "H2", "size": 24, "leading": 32, "weight": 300},
+      {"level": "H3", "size": 18, "leading": 24, "weight": 600},
+      {"level": "H4", "size": 18, "leading": 24, "weight": 400},
+      {"level": "H5", "size": 14, "leading": 20, "weight": 600, "small_caps": true},
+      {"level": "H6", "size": 14, "leading": 20, "weight": 600},
+      {"level": "p", "size": 14, "leading": 20, "weight": 400}
+    ],
+    guidance=[
+      ["Base size", "Applications use a 14px base size (0.875rem) to support information density and frequent, focused interaction."],
+      ["Rationale", "Compact type increases information density while allowing task context, controls, and content to coexist in a constrained interface."],
+      ["Scale", "Three paired size steps. H1/H2 at 24px (500/300), H3/H4 at 18px (600/400), H5/H6 at 14px (both 600); body at 14px (400)."],
+      ["Responsive behaviour", "Scale remains deliberately compact; responsive layouts reflow content rather than reducing type below the 14px accessibility floor."]
+    ]
+  ) %}
+
+  <div class="u-fixed-width">
+    {{ vf_tabs(list={
+      "tabs_list_attrs": {"id": "type-scale-tiers", "aria-label": "Type scale tiers", "class": "u-no-margin--bottom"},
+      "tabs": [
+        {"name": "sites", "tab_html": "Sites", "content_html": sites_panel},
+        {"name": "docs", "tab_html": "Documentation", "content_html": docs_panel},
+        {"name": "apps", "tab_html": "Apps", "content_html": apps_panel}
+      ]
+    }) }}
+  </div>
+
+  {%- call(slot) vf_tiered_list(**tiered_list_layout) -%}
+    {%- if slot == 'title' -%}
+      <h2>More on typography</h2>
+    {%- endif -%}
+
+    {%- if slot == 'description' -%}
+      <p>
+        We follow a strict set of rules to maintain coherence across everything we publish.
+        The following pages offer a quick set of dos/don’ts followed by a deeper dive into the rationale behind our typographic system.
+      </p>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_title_1' -%}
+      <h3 class="p-heading--2">
+        <a href="/brand/typography/setting-type"><em>Setting type</em></a>
+      </h3>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_description_1' -%}
+      <p>Understand the rules we use to set type - alignment, line length, tracking, case, opentype features, color, emphasis, accessibility and more. </p>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_title_2' -%}
+      <h3 class="p-heading--2">
+        <a href="/brand/ubuntu-sans"><em>Typeface</em></a>
+      </h3>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_description_2' -%}
+      <p>
+        Learn more about Ubuntu Sans, the typeface we use exclusively in our
+        design system.
+      </p>
+    {%- endif -%}
+  {%- endcall -%}
+
+  {%- call(slot) vf_tiered_list(**tiered_list_layout) -%}
+    {%- if slot == 'title' -%}
+      <h2>Related</h2>
+    {%- endif -%}
+
+    {%- if slot == 'description' -%}
+      <p>Typography functions within a broader set of rules that govern layout and spacing. See more below:</p>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_title_1' -%}
+      <h3 class="p-heading--2">
+        <a href="/brand/layout"><em>Layout</em></a>
+      </h3>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_description_1' -%}
+      <p>Understand the rules we use to partition space – a detailed breakdown of common principles and tier-based considerations.</p>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_title_2' -%}
+      <h3 class="p-heading--2">
+        <a href="/brand/spacing"><em>Spacing</em></a>
+      </h3>
+    {%- endif -%}
+
+    {%- if slot == 'list_item_description_2' -%}
+      <p>
+        The spacing system is an integral part of crafting pages, apps, event visuals and anything else we publish. Read more about the rules and principles that govern our use of spacing.
+      </p>
+    {%- endif -%}
+  {%- endcall -%}
+
+  <script src="{{ versioned_static('js/dist/type-scale-tabs.js') }}" defer></script>
+{% endblock content %}
