@@ -73,6 +73,57 @@
 @include vf-p-navigation;
 @include vf-p-side-navigation;
 
+// Use the Sites weights on the three brand typography pages until Vanilla #5887 ships.
+.brand-typography {
+  :where(h1),
+  .p-heading--1 {
+    font-weight: 400;
+  }
+
+  :where(h2),
+  .p-heading--2 {
+    font-weight: 200;
+  }
+
+  :where(h3),
+  .p-heading--3 {
+    font-weight: 500;
+  }
+
+  :where(h4),
+  .p-heading--4 {
+    font-weight: 300;
+  }
+
+  :where(h5, h6),
+  .p-heading--5,
+  .p-heading--6 {
+    font-weight: 600;
+  }
+}
+
+// Align the introduction with the hero subtitle on tablets (Vanilla #5883).
+@media ($breakpoint-small <= width < $breakpoint-large) {
+  .typeface-intro .p-equal-height-row__col {
+    grid-column: 3 / span 2;
+  }
+
+  // Match the Tiered List tablet options proposed in Vanilla #5884.
+  .typeface-related {
+    .grid-row--50-50-on-large > .grid-col {
+      grid-column: span 2;
+    }
+
+    .grid-row > .grid-col-2 {
+      grid-column: 2 / span 1;
+    }
+
+    .grid-row > .grid-col-6 {
+      grid-column: 2 / span 3;
+    }
+  }
+}
+
 // Above the navigation breakpoint, sections opted out of the dropdown link
 // straight to their page. Their dropdowns only exist for the sliding mobile
 // menu, where child pages are otherwise unreachable.
