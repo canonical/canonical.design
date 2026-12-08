@@ -105,7 +105,7 @@
               href="{{ url_for('static', filename='css/styles.css') }}" />
 
       </head>
-      <body class=" 
+      <body class="
         {% block body_class %}{% endblock %} l-site{{ ' l-docs' if sidenav_section }}">
 
         <!-- Google Tag Manager (noscript) -->
@@ -124,7 +124,8 @@
         {% include '_layouts/_sidenav.html' %}
 
         <div class="wrapper{{ ' l-docs__main' if sidenav_section }}">
-          <div id="main-content">
+          {% set typography_pages = ("/brand/ubuntu-sans", "/brand/typography/setting-type", "/brand/type-scale") %}
+          <div id="main-content"{% if request.path.rstrip("/") in typography_pages %} class="brand-typography"{% endif %}>
 
             {% block content %}{% endblock %}
 
