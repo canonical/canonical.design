@@ -382,7 +382,7 @@
         The baseline grid is the backbone of the typography system. It gives type a consistent vertical rhythm and keeps text, components, and spacing from drifting apart as layouts grow more complex.
       </p>
       <p>
-        The baseline unit is <code>4px</code> (<code>0.25rem</code>). All line heights in the type system are multiples of that unit. This is what lets different text sizes sit in a coherent rhythm instead of each carrying its own private logic.
+        All line heights in the type system are multiples of the baseline unit. This is what lets different text sizes sit in a coherent rhythm instead of each carrying its own private logic.
       </p>
       <p>It is there to make the system dependable. When alignment is systematic, the whole interface reads as better made.</p>
       <p>This matters for three reasons:</p>
@@ -415,7 +415,7 @@
 
   {%- set weight_pairing_description -%}
     <p>
-      We use weight to halve the number of type sizes needed for headings. The key rule is simple: adjacent weights in a pairing should differ by 200 units.
+      Heading pairs share a size and use a minimum weight difference of 200 units, with one exception. In Sites and Apps, H5 and H6 share weight 600, which is 200 above body text. Small caps distinguish H5 from H6.
     </p>
     <p>
       As size increases, weight usually decreases. Larger headings do not need as much weight to hold their place in the hierarchy. Smaller headings often need more. In tiers where emphasis is expressed through weight, use a further 200-unit increase for the emphasized text.
@@ -471,7 +471,7 @@
     </p>
     <h3 class="p-heading--6">Snapping line-heights to the baseline grid</h3>
     <p>
-      Since all leading (or line-heights) need to conform to the baseline grid, we select a multiple of the baseline grid unit that results in a ratio matching the level of the heading in the overall heading hierarchy. The following table lists the recommended values for line-height at each type size for the Sites tier:
+      Since all leading (or line-heights) need to conform to the baseline grid, we select a multiple of the baseline grid unit that results in a ratio matching the level of the heading in the overall heading hierarchy. The table shows the Sites values in pixels at a 16px root.
     </p>
     <table>
       <thead>
