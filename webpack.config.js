@@ -4,6 +4,7 @@ const entry = {
     ["cookie-policy"]: "./static/js/cookie-policy.js",
     ["type-scale-tabs"]: "./static/js/tabs.js",
     ["navigation"]: "./static/js/navigation.js",
+    ["tabs"]: "./static/js/typeface-tabs.js",
   };
   
 
